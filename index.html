@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>毕设系统设计批评反馈报告</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(106, 17, 203, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none"/><path d="M0,50 L50,50 L50,100" stroke="rgba(255,255,255,0.1)" stroke-width="2" fill="none"/></svg>');
+            opacity: 0.3;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: fit-content;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f2f5;
+            display: flex;
+            align-items: center;
+        }
+        
+        h2 i {
+            margin-right: 10px;
+            color: #6a11cb;
+        }
+        
+        .problem-list {
+            list-style: none;
+        }
+        
+        .problem-item {
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #ddd;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .problem-item:hover {
+            background-color: #f9f9ff;
+        }
+        
+        .problem-item.high {
+            border-left-color: #e74c3c;
+            background-color: #ffeaea;
+        }
+        
+        .problem-item.medium {
+            border-left-color: #f39c12;
+            background-color: #fff5e6;
+        }
+        
+        .problem-item.low {
+            border-left-color: #3498db;
+            background-color: #eaf2f8;
+        }
+        
+        .problem-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .severity-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .severity-high {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .severity-medium {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .severity-low {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .problem-desc {
+            color: #555;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+        
+        .problem-source {
+            font-size: 0.85rem;
+            color: #777;
+            background-color: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        
+        .solution-container {
+            background-color: #f0f7ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .solution-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .solution-title {
+            color: #27ae60;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .solution-title i {
+            margin-right: 8px;
+        }
+        
+        .solution-list {
+            padding-left: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .solution-list li {
+            margin-bottom: 8px;
+        }
+        
+        .improvement-section {
+            grid-column: 1 / -1;
+            margin-top: 20px;
+        }
+        
+        .improvement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .improvement-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .improvement-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .improvement-card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .improvement-card p {
+            color: #555;
+            font-size: 0.95rem;
+        }
+        
+        .improvement-icon {
+            font-size: 2rem;
+            color: #6a11cb;
+            margin-bottom: 15px;
+        }
+        
+        .feedback-tone {
+            display: flex;
+            align-items: center;
+            background: #e8f4fc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .tone-icon {
+            font-size: 2rem;
+            color: #3498db;
+            margin-right: 15px;
+        }
+        
+        .tone-text h3 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            margin-top: 30px;
+        }
+        
+        .selected-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #6a11cb;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .problem-item.active .selected-indicator {
+            opacity: 1;
+        }
+        
+        .active-problem-title {
+            color: #6a11cb;
+            font-weight: 600;
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f5f0ff;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-clipboard-check"></i> 毕设系统设计批评反馈报告</h1>
+        <p class="subtitle">建设性批评 · 问题导向 · 可操作性解决方案</p>
+    </header>
+    
+    <div class="feedback-tone">
+        <div class="tone-icon">
+            <i class="fas fa-comment-alt"></i>
+        </div>
+        <div class="tone-text">
+            <h3>批评语气：建设性批评</h3>
+            <p>本次反馈采用客观、具体、可操作为原则，聚焦问题识别与解决方案，避免主观指责，旨在帮助设计团队理解当前系统的不足并提供明确的改进方向。</p>
+        </div>
+    </div>
+    
+    <div class="main-container">
+        <div class="card">
+            <h2><i class="fas fa-exclamation-triangle"></i> 识别出的问题</h2>
+            <div class="active-problem-title" id="activeProblemTitle"></div>
+            <ul class="problem-list" id="problemList">
+                <li class="problem-item high active" data-index="0">
+                    <div class="problem-title">
+                        信息架构与导航问题
+                        <span class="severity-badge severity-high">高严重性</span>
+                    </div>
+                    <div class="problem-desc">各页面功能模块之间缺乏清晰的关联与导航路径，用户难以理解系统整体流程。</div>
+                    <div class="problem-source">来源：信息架构设计不清晰，未基于用户任务流程进行模块划分</div>
+                    <div class="selected-indicator"><i class="fas fa-check"></i></div>
+                </li>
+                
+                <li class="problem-item medium" data-index="1">
+                    <div class="problem-title">
+                        内容重复与分类混乱
+                        <span class="severity-badge severity-medium">中严重性</span>
+                    </div>
+                    <div class="problem-desc">同一内容项在不同模块中重复出现，分类标签不清晰，影响用户理解与查找效率。</div>
+                    <div class="problem-source">来源：内容策略混乱，分类标准不统一</div>
+                    <div class="selected-indicator"><i class="fas fa-check"></i></div>
+                </li>
+                
+                <li class="problem-item medium" data-index="2">
+                    <div class="problem-title">
+                        界面提示与状态反馈不足
+                        <span class="severity-badge severity-medium">中严重性</span>
+                    </div>
+                    <div class="problem-desc">用户操作后缺乏明确的状态提示或引导，易导致用户困惑或操作中断。</div>
+                    <div class="problem-source">来源：交互设计细节缺失，状态提示机制不完善</div>
+                    <div class="selected-indicator"><i class="fas fa-check"></i></div>
+                </li>
+                
+                <li class="problem-item high" data-index="3">
+                    <div class="problem-title">
+                        搜索与筛选功能薄弱
+                        <span class="severity-badge severity-high">高严重性</span>
+                    </div>
+                    <div class="problem-desc">搜索结果展示方式单一，缺乏有效的信息过滤机制，影响用户决策与任务效率。</div>
+                    <div class="problem-source">来源：搜索功能设计不完善，缺乏筛选机制</div>
+                    <div class="selected-indicator"><i class="fas fa-check"></i></div>
+                </li>
+                
+                <li class="problem-item medium" data-index="4">
+                    <div class="problem-title">
+                        进度可视化与引导缺失
+                        <span class="severity-badge severity-medium">中严重性</span>
+                    </div>
+                    <div class="problem-desc">进度展示形式单一，未与下一步任务强关联，用户无法明确下一步行动。</div>
+                    <div class="problem-source">来源：进度展示设计不直观，缺乏任务引导</div>
+                    <div class="selected-indicator"><i class="fas fa-check"></i></div>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="card">
+            <h2><i class="fas fa-lightbulb"></i> 解决方案与改进建议</h2>
+            <div id="solutionContent">
+                <!-- 解决方案将动态加载到这里 -->
+                <div class="solution-container active" data-index="0">
+                    <div class="solution-title"><i class="fas fa-sitemap"></i> 信息架构与导航问题解决方案</div>
+                    <ul class="solution-list">
+                        <li>建立清晰的毕设流程导航：选题 → 开题 → 中期 → 答辩</li>
+                        <li>在各页面增加流程导航栏与相关任务入口</li>
+                        <li>设计统一的顶部导航栏，明确当前所处阶段</li>
+                        <li>增加页面间的快速跳转链接，减少用户操作步骤</li>
+                    </ul>
+                    <p><strong>预期效果：</strong>用户能更清晰地理解毕设流程，减少跳转次数，提升任务完成效率。</p>
+                </div>
+                
+                <div class="solution-container" data-index="1">
+                    <div class="solution-title"><i class="fas fa-tags"></i> 内容重复与分类混乱解决方案</div>
+                    <ul class="solution-list">
+                        <li>合并"写作培训"中的重复条目，明确"文档""视频""范文"三类</li>
+                        <li>为"指导手册""教学视频"等模块设置明确的内容边界</li>
+                        <li>建立统一的内容分类标准，避免交叉重叠</li>
+                        <li>添加内容标签系统，支持多维度分类</li>
+                    </ul>
+                    <p><strong>预期效果：</strong>内容查找效率提升，重复与混乱感降低，用户更容易找到所需资源。</p>
+                </div>
+                
+                <div class="solution-container" data-index="2">
+                    <div class="solution-title"><i class="fas fa-info-circle"></i> 界面提示与状态反馈不足解决方案</div>
+                    <ul class="solution-list">
+                        <li>在"开题报告"页面增加"提交"按钮与操作说明</li>
+                        <li>为"历史版本"提供更清晰的状态标签（如"草稿""已提交"）</li>
+                        <li>添加操作成功/失败的即时提示消息</li>
+                        <li>为关键操作添加确认对话框，防止误操作</li>
+                    </ul>
+                    <p><strong>预期效果：</strong>操作引导更明确，用户完成任务的信心增强，减少操作困惑和错误。</p>
+                </div>
+                
+                <div class="solution-container" data-index="3">
+                    <div class="solution-title"><i class="fas fa-search"></i> 搜索与筛选功能薄弱解决方案</div>
+                    <ul class="solution-list">
+                        <li>去重搜索结果，增加"导师""课题类型""状态"等筛选器</li>
+                        <li>为每个课题明确标注"可申请"状态，并关联至具体操作</li>
+                        <li>添加搜索历史记录和热门搜索推荐</li>
+                        <li>支持高级搜索和条件组合筛选</li>
+                    </ul>
+                    <p><strong>预期效果：</strong>搜索与筛选功能更实用，支持快速决策，提升课题查找和申请效率。</p>
+                </div>
+                
+                <div class="solution-container" data-index="4">
+                    <div class="solution-title"><i class="fas fa-chart-line"></i> 进度可视化与引导缺失解决方案</div>
+                    <ul class="solution-list">
+                        <li>将总进度拆分为阶段进度条，并关联具体任务</li>
+                        <li>在"剩余7天"提示旁增加"前往准备"按钮</li>
+                        <li>设计可视化时间线，展示各阶段任务和截止时间</li>
+                        <li>添加任务提醒和待办事项列表</li>
+                    </ul>
+                    <p><strong>预期效果：</strong>进度可视化更具指导性，帮助用户合理安排时间，明确下一步行动。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card improvement-section">
+        <h2><i class="fas fa-rocket"></i> 改进后系统预期效果</h2>
+        <div class="improvement-grid">
+            <div class="improvement-card">
+                <div class="improvement-icon">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                <h3>流程清晰化</h3>
+                <p>用户能更清晰地理解毕设流程，减少跳转次数，降低学习成本。</p>
+            </div>
+            
+            <div class="improvement-card">
+                <div class="improvement-icon">
+                    <i class="fas fa-search-plus"></i>
+                </div>
+                <h3>查找高效化</h3>
+                <p>内容查找效率显著提升，重复与混乱感降低，资源获取更加便捷。</p>
+            </div>
+            
+            <div class="improvement-card">
+                <div class="improvement-icon">
+                    <i class="fas fa-compass"></i>
+                </div>
+                <h3>操作明确化</h3>
+                <p>操作引导更明确，用户完成任务的信心增强，减少困惑和操作错误。</p>
+            </div>
+            
+            <div class="improvement-card">
+                <div class="improvement-icon">
+                    <i class="fas fa-filter"></i>
+                </div>
+                <h3>决策智能化</h3>
+                <p>搜索与筛选功能更实用，支持快速决策，提升课题查找和申请效率。</p>
+            </div>
+            
+            <div class="improvement-card">
+                <div class="improvement-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h3>时间管理优化</h3>
+                <p>进度可视化更具指导性，帮助用户合理安排时间，明确下一步行动。</p>
+            </div>
+            
+            <div class="improvement-card">
+                <div class="improvement-icon">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <h3>用户体验提升</h3>
+                <p>整体用户体验得到显著改善，用户满意度和任务完成率将大幅提高。</p>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2025 毕业设计管理系统批评反馈报告 | 人机交互团队</p>
+        <p>本报告基于建设性批评原则，旨在帮助系统改进与优化</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const problemItems = document.querySelectorAll('.problem-item');
+            const solutionContainers = document.querySelectorAll('.solution-container');
+            const activeProblemTitle = document.getElementById('activeProblemTitle');
+            
+            // 初始化：显示第一个问题的解决方案
+            updateActiveProblem(0);
+            
+            // 为每个问题项添加点击事件
+            problemItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    
+                    // 更新问题项的活动状态
+                    problemItems.forEach(problem => {
+                        problem.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // 更新显示的解决方案
+                    updateActiveProblem(index);
+                });
+            });
+            
+            function updateActiveProblem(index) {
+                // 更新解决方案显示
+                solutionContainers.forEach(container => {
+                    container.classList.remove('active');
+                    if (container.getAttribute('data-index') === index) {
+                        container.classList.add('active');
+                    }
+                });
+                
+                // 更新活动问题标题
+                const activeProblem = document.querySelector(`.problem-item[data-index="${index}"]`);
+                if (activeProblem) {
+                    const problemTitle = activeProblem.querySelector('.problem-title').textContent;
+                    activeProblemTitle.textContent = `当前查看：${problemTitle}`;
+                    activeProblemTitle.style.display = 'block';
+                    
+                    // 滚动到解决方案区域（移动端体验）
+                    if (window.innerWidth < 900) {
+                        document.querySelector('.card:last-child').scrollIntoView({ 
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                }
+            }
+            
+            // 添加一些交互效果
+            problemItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    if (!this.classList.contains('active')) {
+                        this.style.transform = 'translateX(5px)';
+                    }
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    if (!this.classList.contains('active')) {
+                        this.style.transform = 'translateX(0)';
+                    }
+                });
+            });
+            
+            // 添加键盘导航支持
+            document.addEventListener('keydown', function(e) {
+                const activeIndex = document.querySelector('.problem-item.active').getAttribute('data-index');
+                let newIndex = parseInt(activeIndex);
+                
+                if (e.key === 'ArrowDown' && newIndex < problemItems.length - 1) {
+                    newIndex++;
+                    problemItems[newIndex].click();
+                } else if (e.key === 'ArrowUp' && newIndex > 0) {
+                    newIndex--;
+                    problemItems[newIndex].click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
